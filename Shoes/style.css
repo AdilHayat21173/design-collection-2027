@@ -1,0 +1,94 @@
+:root{--ink:#141414;--quiet:#55524e;--brass:#a8843f;--ease:cubic-bezier(.22,1,.36,1);--display:Jost,Futura,"Century Gothic",sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#cfc7bc}
+body{color:var(--ink);font:500 1rem/1.6 Manrope,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* Navigation floats over the image */
+.bar{position:fixed;inset:0 0 auto;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:calc(clamp(20px,3.6vh,38px) + env(safe-area-inset-top,0px)) calc(clamp(14px,3vw,44px) + env(safe-area-inset-right,0px)) 26px calc(clamp(14px,3vw,44px) + env(safe-area-inset-left,0px));background:linear-gradient(rgba(255,252,246,.6),rgba(255,252,246,0));pointer-events:none;animation:drop .9s var(--ease) both}
+.bar button{pointer-events:auto}
+.logo{width:46px;height:46px;border-radius:50%}
+.logo svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.logo circle{stroke:var(--brass);fill:rgba(255,255,255,.55)}
+nav{display:flex;gap:clamp(8px,1.6vw,18px)}
+nav button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;font-weight:700;font-size:.88rem;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .3s,box-shadow .3s,transform .3s var(--ease)}
+nav button:hover{background:#fff;box-shadow:0 10px 24px -14px rgba(30,24,16,.6);transform:translateY(-1px)}
+#count{min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ink);color:#fff;font-size:.72rem;line-height:20px}
+
+/* Full-screen wall. It always covers the screen; narrower screens pan sideways. */
+#stage{position:fixed;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;animation:fade 1s ease both}
+#stage::-webkit-scrollbar{display:none}
+#stage.zoomed{overflow:visible}
+#world{position:relative;transform-origin:0 0}
+/* continues the wall above the image where it sits lower */
+#world::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:64px;background:url(images/showroom-fhd.jpg) top/100% 6000px}
+#wall{display:block;width:100%;height:100%;-webkit-user-select:none;user-select:none}
+.light,.spot{position:absolute}
+.light{opacity:.4;pointer-events:none;transition:opacity .5s ease}
+.light.on{opacity:1}
+.light::before{content:"";position:absolute;left:12%;right:12%;top:15%;height:36%;background:rgba(255,200,72,.34);box-shadow:0 0 calc(var(--u,1px)*14) calc(var(--u,1px)*4) rgba(255,182,36,.8),0 calc(var(--u,1px)*13) calc(var(--u,1px)*22) calc(var(--u,1px)*5) rgba(255,190,58,.72)}
+.light.on::before{box-shadow:0 0 calc(var(--u,1px)*18) calc(var(--u,1px)*6) rgba(255,180,30,.92),0 calc(var(--u,1px)*17) calc(var(--u,1px)*30) calc(var(--u,1px)*9) rgba(255,188,52,.85)}
+.spot{z-index:1;border-radius:8px;touch-action:manipulation}
+
+.pan{position:fixed;top:50%;z-index:2;width:42px;height:42px;margin-top:-21px;border-radius:50%;background:rgba(255,255,255,.72);font-size:1.5rem;line-height:1;transition:opacity .3s}
+.pan.prev{left:10px}.pan.next{right:10px}
+.pan:disabled{opacity:0;pointer-events:none}
+
+/* Sharp close-up that the zoom dissolves into */
+#closeup{position:fixed;inset:0;z-index:3;overflow:hidden;visibility:hidden;cursor:zoom-out}
+#shot{position:absolute;left:0;top:0;width:1248px;height:831px;max-width:none;transform-origin:0 0;opacity:0}
+
+/* Text sits directly on the wall, to the right of the shoe */
+#panel{position:fixed;z-index:3;top:0;right:0;bottom:0;left:var(--from,56%);display:flex;flex-direction:column;overflow:auto;padding:96px clamp(20px,4vw,72px) 28px clamp(12px,2vw,32px);visibility:hidden;opacity:0;transform:translateX(24px);transition:opacity .3s,transform .4s var(--ease),visibility 0s .4s}
+#panel.open{visibility:visible;opacity:1;transform:none;transition:opacity .6s,transform .8s var(--ease)}
+#panel.open.after-zoom{transition:opacity .6s 1.15s,transform .8s var(--ease) 1.15s}
+/* About and Cart opened over the whole wall get the same wall tone behind them */
+#panel:not(.on-photo){left:auto;width:clamp(300px,42vw,560px);padding-left:clamp(56px,8vw,120px);background:linear-gradient(90deg,rgba(214,207,197,0),rgba(214,207,197,.96) 30%)}
+#panel section{display:none;margin:auto 0;width:100%;max-width:420px}
+#panel[data-show=shoe] [data-view=shoe],#panel[data-show=about] [data-view=about],#panel[data-show=cart] [data-view=cart]{display:block}
+h1,h2{font-family:var(--display);font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2rem,4.2vw,3.8rem);letter-spacing:-.015em}
+h2{font-size:clamp(1.6rem,2.8vw,2.4rem)}
+h1::after,h2::after{content:"";display:block;width:56px;height:2px;margin:18px 0;background:var(--brass)}
+#panel p{color:#35322e}
+#desc{font-size:clamp(1rem,1.3vw,1.18rem)}
+#panel #price{margin:18px 0 26px;font:600 clamp(1.5rem,2.4vw,2.1rem) var(--display);color:#5c410c}
+#add{width:100%;max-width:280px;min-height:50px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;letter-spacing:.02em;transition:background .3s,transform .3s var(--ease)}
+#add:hover{background:#5c410c;transform:translateY(-2px)}
+#back{position:absolute;top:calc(clamp(20px,3.6vh,38px) + 62px);right:clamp(14px,3vw,44px);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);font-size:1.5rem;line-height:1}
+#back:hover{background:#fff}
+#lines{list-style:none}
+#lines li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(20,20,20,.16);font-size:.92rem}
+#lines span{flex:1}
+#lines button{font-size:.8rem;text-decoration:underline;color:#35322e;padding:6px 0}
+#total{margin-top:16px;font-weight:700}
+
+/* Upright phones and tablets: the text sits on the wall below the shoe */
+@media (orientation:portrait){
+  #shot{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+  #panel,#panel:not(.on-photo){top:auto;left:0;width:auto;height:35%;padding:4px 24px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;transform:translateY(24px)}
+  #panel.open{transform:none}
+  #panel:not(.on-photo){height:46%;padding-top:64px;background:linear-gradient(rgba(214,207,197,0),rgba(214,207,197,.97) 22%)}
+  #panel section{margin:auto}
+  #back{position:fixed;top:calc(clamp(20px,3.6vh,38px) + 62px);right:14px}
+  #panel:not(.on-photo) #back{position:absolute;top:26px}
+  h1{font-size:clamp(1.7rem,8vw,2.8rem)}
+  h1::after,h2::after{margin:10px auto}
+  #panel #price{margin:6px 0 12px}
+  #add{min-height:46px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .bar{padding-top:16px}
+  #panel{padding-top:64px;padding-bottom:12px}
+  #back{top:66px;width:34px;height:34px}
+  h1{font-size:1.6rem}
+  h1::after,h2::after{margin:8px 0}
+  #panel p,#desc{font-size:.86rem;line-height:1.45}
+  #panel #price{margin:6px 0 8px;font-size:1.3rem}
+  #add{min-height:40px}
+}
+@keyframes fade{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}

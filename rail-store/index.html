@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clothes rail storefront</title>
+<meta name="claude:search" content="3D jacket store where products hang on a clothes rail against a white wall. Hovering dents and ripples the cloth and moves the light, clicking swings a jacket forward with a full spin, dragging turns it round. Includes sizes, a hanging care label and a bag.">
+<meta name="description" content="Browse jackets on a 3D clothes rail.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="tick" aria-hidden="true"><div><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span><span>Peg &amp; Rail</span><span>Jackets on the rail</span><span>Sample store</span></div></div>
+<header><button class="txt" id="back">Back to rail</button><span id="brand"></span><button class="btn" id="bagb">Bag <span id="n">0</span></button></header>
+<main id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <p id="load" role="status">Hanging jackets</p>
+  <nav id="list" class="ui" aria-label="All jackets"></nav>
+  <div id="foot" class="ui"><div><h2 class="clip"><span id="name"></span></h2><p><b id="price"></b> <span id="sub"></span></p></div><div id="thumbs"></div><button class="btn line" id="view">View jacket</button></div>
+  <p id="hint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.3a2 2 0 0 1 1.5 2.2l-.7 4.7A3.3 3.3 0 0 1 14.700 21H12a4 4 0 0 1-3.200-1.600L5.500 15a1.500 1.500 0 0 1 2.300-1.900L9 14.300"/></svg>Swipe the jacket to spin it</p>
+  <button id="tag" class="ui">Read label</button>
+  <section id="panel" class="ui" aria-live="polite">
+    <h1 class="clip"><span id="pn"></span></h1><p id="pl"></p><p id="pp"></p>
+    <div id="sizes" role="group" aria-label="Size"></div>
+    <button class="btn" id="add"></button>
+    <div class="nav"><button class="round" id="prev" aria-label="Previous jacket"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="count"></span><button class="txt" id="turn">Spin it</button><button class="round" id="next" aria-label="Next jacket"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+</main>
+<div id="flat"></div>
+<dialog id="label" aria-label="Product label"><div id="lb"></div><button class="txt" id="lc">Close label</button></dialog>
+<dialog id="bag" aria-label="Your bag">
+  <div class="top"><h2>Your bag</h2><button class="txt" id="bc">Close</button></div>
+  <ul id="rows"></ul>
+  <div class="tot"><span>Total</span><span id="sum"></span></div>
+  <button class="btn" id="pay">Checkout</button><p id="msg" role="status"></p>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/products.js"></script>
+<script src="js/garment.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
