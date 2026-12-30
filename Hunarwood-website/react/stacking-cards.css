@@ -1,0 +1,24 @@
+/* Stacking cards. No ancestor may use overflow hidden or auto: that breaks position: sticky. */
+.stack{padding-block:clamp(72px,9vw,128px)}
+.stack-title{margin:0 0 clamp(28px,4vw,52px)}
+.stack-list{--step:24px;--gap:48px;display:flex;flex-direction:column}
+.stack-card{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);flex:none;min-height:420px;border-radius:28px;overflow:hidden;box-shadow:0 -8px 32px rgba(0,0,0,.10);margin-bottom:var(--gap)}
+.stack-card:last-child{margin-bottom:0}
+.stack-text{position:relative;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,1.4vw,20px);padding:clamp(28px,5vw,76px)}
+.stack-text h3{font-size:clamp(32px,4.4vw,60px);line-height:1.04;max-width:11ch}
+.stack-text p{max-width:34ch;font-size:clamp(17px,1.4vw,20px);line-height:1.5}
+.stack-num{position:absolute;top:clamp(16px,2.4vw,32px);right:clamp(18px,2.8vw,40px);font:700 clamp(56px,7vw,104px)/1 var(--display,Georgia,serif);opacity:.15}
+.stack-media{position:relative}
+.stack-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Each card's bottom margin offsets its lower position, and the next card's top margin restores the gap. This makes all cards leave together. */
+.stack-list.is-stacked .stack-card{position:sticky;top:calc(var(--header,64px) + var(--i)*var(--step));z-index:calc(var(--i) + 1);margin-bottom:calc((var(--n) - 1 - var(--i))*var(--step))}
+.stack-list.is-stacked .stack-card + .stack-card{margin-top:calc(var(--gap) - (var(--n) - var(--i))*var(--step))}
+.stack-list.is-stacked .stack-card:last-child{margin-bottom:0}
+@media (max-width:680px){
+  .stack-list{--gap:28px}
+  .stack-card{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:20px}
+  .stack-text{padding:28px 22px 26px;gap:10px;min-height:200px}
+  .stack-num{font-size:52px;top:18px;right:18px}
+  .stack-media{aspect-ratio:4/3}
+}
+@media (prefers-reduced-motion:reduce){.stack-list.is-stacked .stack-card{position:relative;top:auto;margin-block:0 var(--gap)}}
