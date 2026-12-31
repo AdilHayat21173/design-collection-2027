@@ -3,41 +3,79 @@
    Example for 0300-1234567: '923001234567'. While empty, the button copies the message instead. */
 const WHATSAPP = '';
 
-const {CATS,P}=self.HW;
-const $=i=>document.getElementById(i), src=i=>`img/${i}.webp`, calm=matchMedia('(prefers-reduced-motion:reduce)');
+const {CATS,SUBS,P}=self.HW;
+const $=i=>document.getElementById(i), src=i=>`img/${i}.webp`;
 const url=p=>self.HW_SINGLE?"#"+p:(p==="home"?"index":p)+".html";
-let cat=-1, list={};
-try{list=JSON.parse(localStorage.getItem('hunarwood-list'))||{}}catch{}
+const DECO='decoration-pieces', isSub=k=>SUBS.some(s=>s[0]===k), label=k=>(CATS.concat(SUBS).find(c=>c[0]===k)||[])[1];
+const inCat=(p,k)=>k==='collection'||(k==='new-arrivals'?p.fresh:k==='saved'?saved.includes(p.id):p.c===k||(k===DECO&&isSub(p.c)));
+let cat='collection', list={}, saved=[];
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}, keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+list=read('hunarwood-list',{});saved=read('hunarwood-saved',[]).filter(i=>P.some(p=>p.id===i));
 for(const k in list)if(!P.some(p=>p.id===k))delete list[k];
 
-const shown=()=>P.filter(p=>cat<0||p.c===cat);
+/* ---------- Product card ---------- */
+const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const HEART=svg('<path d="M12 20.5S3.5 15.6 3.5 9.4A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.7c0 6.2-8.5 11.1-8.5 11.1z"/>'), EYE=svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'), BAG=svg('<path d="M5 8h14l1 12.5H4z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>'), CROSS=svg('<path d="m6 6 12 12M18 6 6 18"/>');
+const price=p=>p.price?'Rs. '+p.price.toLocaleString('en-US'):'Ask for price';
+const card=(p,i=9)=>`<article class="card"><a class="pic" href="${url('piece-'+p.id)}" tabindex="-1" aria-hidden="true"><img src="${src(p.id)}" alt="" loading="${i<4?'eager':'lazy'}" decoding="async"></a>
+<button class="round heart" type="button" data-save="${p.id}" title="Save" aria-label="Save ${p.n}"></button>
+<div class="acts"><button class="round" type="button" data-quick="${p.id}" title="Quick view" aria-label="Quick view of ${p.n}">${EYE}</button><button class="round" type="button" data-put="${p.id}" title="Add to your list" aria-label="Add ${p.n} to your list">${BAG}</button></div>
+<a class="name" href="${url('piece-'+p.id)}">${p.n}</a><small>${label(p.c)}</small>
+<div class="buy"><span class="price">${price(p)}</span><button type="button" data-buy="${p.id}" aria-label="Buy now: ${p.n}">BUY NOW</button></div></article>`;
+
+const isHome=()=>document.body.dataset.page==='home';
 function grid(){
   if(!$('grid'))return;
-  const home=document.body.dataset.page==='home', s=shown(), cut=home&&cat<0, v=cut?s.slice(0,14):s;
-  // Large tiles sit left, then right, in the "all" view
-  $('grid').innerHTML=v.map((p,i)=>`<a href="${url('piece-'+p.id)}" class="item${cat<0&&(i===0||i===7||i===14||i===25)?' big':''}"><span class="pic"><img src="${src(p.id)}" alt="" loading="${i<4?'eager':'lazy'}" decoding="async"></span><span><b>${p.n}</b><small>${CATS[p.c]}</small></span></a>`).join('');
-  $('more').parentElement.style.display=cut?'':'none';
-  for(const x of $('chips').children)x.setAttribute('aria-pressed',+x.dataset.c===cat);
+  const home=isHome(), all=P.filter(p=>inCat(p,cat));
+  // The home page starts with the newest pieces, then one from each group in turn
+  let v=all;
+  if(home&&cat==='collection'){const old=P.filter(p=>!p.fresh),by=[...new Set(old.map(p=>p.c))].map(c=>old.filter(p=>p.c===c));v=P.filter(p=>p.fresh);for(let i=0;v.length<12;i++)for(const g of by)if(g[i]&&v.length<12)v.push(g[i])}
+  $('grid').innerHTML=v.map(card).join('')||(cat==='saved'?'<div class="none"><h3>Nothing saved yet</h3><p>Press the heart on any piece and it will wait for you here.</p></div>':`<div class="none"><h3>Ask us about ${label(cat).toLowerCase()}</h3><p>There are no photos in this category yet. Tell us the size and finish you want and we will reply with a price.</p><a class="btn" href="${url('order')}">Send an enquiry</a></div>`);
+  $('more').parentElement.style.display=home&&cat==='collection'?'':'none';
+  for(const x of $('chips').children)if(x.dataset.c)x.setAttribute('aria-pressed',x.dataset.c===cat);
+  marks();
 }
-if($('chips')){
-  $('chips').innerHTML=['All pieces',...CATS].map((c,i)=>`<button type="button" data-c="${i-1}">${c}</button>`).join('');
-  $('chips').onclick=e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.c;grid()}};
-$('grid').addEventListener('pointermove',e=>{const b=e.pointerType==='mouse'&&!calm.matches&&e.target.closest('.item');if(!b)return;const r=b.getBoundingClientRect(),k=b.classList.contains('big')?4:8;b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*k+'deg');b.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*k+'deg')});
-$('grid').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b&&!b.contains(e.relatedTarget)){b.style.removeProperty('--rx');b.style.removeProperty('--ry')}});
+function chips(){
+  if(!$('chips'))return;
+  if(isHome()){$('chips').innerHTML=[['collection','All pieces'],...CATS].map(([k,n])=>`<button type="button" data-c="${k}">${n}</button>`).join('');return}
+  const deco=cat===DECO||isSub(cat);
+  $('chips').innerHTML=(deco?[[DECO,'All decoration'],...SUBS]:[['collection','All pieces'],...CATS]).map(([k,n])=>`<a href="${url(k)}"${k===cat?' aria-current="page"':''}>${n}</a>`).join('');
+  const on=$('chips').querySelector('[aria-current]');if(on)$('chips').scrollLeft=on.offsetLeft-20;
+}
+if($('chips'))$('chips').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;grid()}};
+for(const g of document.querySelectorAll('[data-rel]'))g.innerHTML=g.dataset.rel.split(' ').map(i=>card(P.find(p=>p.id===i))).join('');
 
-}
-// Links marked data-cat open the collection already filtered
+/* ---------- Quick view ---------- */
+const quick=document.createElement('dialog');quick.id='quick';quick.setAttribute('aria-labelledby','quickh');document.body.append(quick);
+quick.onclick=e=>{if(e.target===quick||e.target.closest('[data-close],a'))quick.close()};
+function look(id){const p=P.find(p=>p.id===id);
+  quick.innerHTML=`<div class="q"><img src="${src(id)}" alt="${p.n}"><div class="t"><h2 id="quickh">${p.n}</h2><p>${p.d}</p><b>${price(p)}</b><div><button class="btn" type="button" data-add="${id}"></button><a class="btn ghost" href="${url('piece-'+id)}">See full page</a></div></div></div><button class="round" type="button" data-close aria-label="Close">${CROSS}</button>`;
+  marks();quick.showModal()}
+
 document.addEventListener('click',e=>{
-  const l=e.target.closest('[data-cat]'),a=e.target.closest('[data-add]'),t=e.target.closest('[data-photo]');
-  if(l)try{sessionStorage.setItem('hunarwood-cat',l.dataset.cat)}catch{}
-  if(a){add(a.dataset.add);labels()}
+  const a=e.target.closest('[data-add],[data-put]'),t=e.target.closest('[data-photo]'),h=e.target.closest('[data-save]'),q=e.target.closest('[data-quick]'),b=e.target.closest('[data-buy]');
+  if(a)add(a.dataset.add||a.dataset.put);
+  if(h){const i=h.dataset.save;saved=saved.includes(i)?saved.filter(x=>x!==i):[...saved,i];keep('hunarwood-saved',saved);cat==='saved'?grid():marks()}
+  if(q)look(q.dataset.quick);
+  if(b){if(!list[b.dataset.buy])add(b.dataset.buy);location.href=url('order')}
   if(t){t.closest('.piece').querySelector('.big-photo').src=src(t.dataset.photo);for(const x of t.parentElement.children)x.setAttribute('aria-pressed',x===t)}
 });
-const labels=()=>{for(const a of document.querySelectorAll('[data-add]'))a.textContent=list[a.dataset.add]?`In your list (${list[a.dataset.add]})`:'Add to your list'};
-self.hunarPage=()=>{cat=-1;try{const c=sessionStorage.getItem('hunarwood-cat');if(c!==null&&document.body.dataset.page==='collection'){cat=+c}sessionStorage.removeItem('hunarwood-cat')}catch{}grid();labels()};
+// Keeps every heart, bag and button in step with what is saved and listed
+function marks(){
+  for(const x of document.querySelectorAll('[data-save]')){if(!x.firstChild)x.innerHTML=HEART;x.setAttribute('aria-pressed',saved.includes(x.dataset.save))}
+  for(const x of document.querySelectorAll('[data-put]'))x.classList.toggle('in-list',!!list[x.dataset.put]);
+  for(const a of document.querySelectorAll('[data-add]'))a.textContent=list[a.dataset.add]?`In your list (${list[a.dataset.add]})`:'Add to your list';
+  $('savedcount').textContent=saved.length||'';
+}
+self.hunarPage=()=>{const k=document.body.dataset.page;cat=k==='home'||!$('grid')||(!label(k)&&!['new-arrivals','saved'].includes(k))?'collection':k;
+  if($('collh')&&self.HW_SINGLE){$('collh').textContent=isHome()?'Shop by category':cat==='collection'?'All pieces':cat==='new-arrivals'?'New arrivals':cat==='saved'?'Saved pieces':label(cat);$('colld').hidden=!isHome()}
+  document.querySelector('.top .has')?.classList.toggle('on',isSub(k));menu(false);chips();grid();marks()};
+const menu=o=>{document.querySelector('header.top').classList.toggle('open',o);$('menubtn').setAttribute('aria-expanded',o)};
+$('menubtn').onclick=()=>menu($('menubtn').getAttribute('aria-expanded')!=='true');
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
 function add(id,n=1){list[id]=Math.min(99,(list[id]||0)+n);if(list[id]<1)delete list[id];save()}
-function save(){try{localStorage.setItem('hunarwood-list',JSON.stringify(list))}catch{}lines()}
+function save(){keep('hunarwood-list',list);lines();marks()}
 function lines(){
   const k=Object.keys(list);$('count').textContent=k.reduce((a,i)=>a+list[i],0);
   if(!$('form'))return;
@@ -58,7 +96,7 @@ $('form').onsubmit=async e=>{
 };
 }
 self.hunar={add};
-const bar=document.querySelector('header.top'),fit=()=>document.documentElement.style.setProperty('--top',bar.offsetHeight+'px');
+const bar=document.querySelector('header.top'),fit=()=>bar.classList.contains('open')||document.documentElement.style.setProperty('--top',bar.offsetHeight+'px');
 new ResizeObserver(fit).observe(bar);fit();
 self.hunarPage();lines();
 }
